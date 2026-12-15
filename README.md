@@ -72,3 +72,14 @@ The browser run drives the offline file through its visible controls. It tests s
 Read the [timecoded study](docs/STUDY.md) of [Mrsirrr’s recording](https://youtu.be/a-erI3bZ_P0) and open **dist/Field-Notes.html** after running `npm run study` for the interactive measurements. The repository includes numeric analysis and original game art. It contains no source video, extracted frames, music or third-party game assets.
 
 [PixelLab](https://www.pixellab.ai/pixellab-api) generated the pixel sprites, portraits and item icons from original text prompts. The rest of the landscape, interface, simulation, lighting and sound are generated or drawn in code. No account credentials are required to rebuild the game.
+
+### Verify the reference measurements
+
+The interactive notes open offline. Only the links to the selected timestamps require a connection. To test the chart at desktop and phone widths, run `node tests/study.mjs` after building the notes and installing the browser test dependencies.
+
+The project does not download video. To repeat the numerical pass, supply a local copy of the exact rendition listed in the relevant scan JSON. The scanner was tested with Python 3.12, NumPy 2.5.5 and FFmpeg/FFprobe 9.1. It checks the source hash, presentation times, frame count and trace digests. It writes only numbers.
+
+```sh
+python3 docs/frame_scan.py recording-30.webm results-30.csv --verify docs/scan.json
+python3 docs/frame_scan.py recording-60.mp4 results-60.csv --verify docs/scan_60.json
+```

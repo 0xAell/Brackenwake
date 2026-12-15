@@ -1,0 +1,162 @@
+{
+  "source": {
+    "url": "https://youtu.be/a-erI3bZ_P0",
+    "format_id": 298,
+    "format": "video-only AVC, MP4",
+    "source_dimensions": [
+      1280,
+      720
+    ],
+    "fps": 60,
+    "duration_ms": 32396150,
+    "size_bytes": 2808284456,
+    "sha256": "1119cfcb4fe748b2562bc87adb2d0d8371a2e4d203f74000975e2f29a59a09ce"
+  },
+  "pass": {
+    "ffmpeg": "ffmpeg version 9.1",
+    "filter": "scale=160:90:flags=bilinear,format=gray",
+    "fps_mode": "passthrough",
+    "encoding_time_base": "demux",
+    "sampling": "all displayed frames",
+    "audio_analysis": false,
+    "change_metric": "For each consecutive pair, average the absolute grayscale differences over 14,400 pixels. Values span 0 to 255."
+  },
+  "validation": {
+    "video_packets": 1943769,
+    "decoded_frames": 1943769,
+    "pairs": 1943768,
+    "sorted_packet_pts_equal_decoded_pts": true,
+    "timebase": "1/15360",
+    "first_frame_pts": 0,
+    "last_frame_pts": 497604608,
+    "first_frame_time": "00:00:00.000",
+    "last_frame_time_rounded_to_ms": "08:59:56.133",
+    "step_counts_ticks": {
+      "256": 1943768
+    },
+    "maximum_absolute_deviation_from_60fps_clock_ms": 0.0,
+    "pts_sha256_int64le": "d0a9d55213a2cd6d04eca94b687ff8a435a44bcf74b23f8d8b143d1f04a897ca",
+    "pair_mean_absolute_luma_delta_sha256_float32le": "3856417ece093786e1d5fd17632e5f78ada039903eb376a0580350cb299a2e09"
+  },
+  "results": {
+    "aggregations": "frame_minutes_60.csv",
+    "minute_rows": 540,
+    "first_pair_in_each_minute": "Pair assigned by second timestamp. Time strings rounded to the nearest millisecond.",
+    "unchanged_pairs_at_analysis_resolution": 93145,
+    "pairs_where_over_half_of_pixels_change_by_more_than_8": 481,
+    "mean_absolute_luma_delta_percentiles": {
+      "5": 6.9e-05,
+      "25": 0.00625,
+      "50": 0.021389,
+      "75": 0.067153,
+      "90": 0.324583,
+      "95": 1.482014,
+      "99": 5.736134,
+      "100": 48.745419
+    },
+    "peak_change_pair": {
+      "observed": "Largest mean absolute luma delta.",
+      "frames_zero_based": [
+        1614218,
+        1614219
+      ],
+      "frame_times_rounded_to_ms": [
+        "07:28:23.633",
+        "07:28:23.650"
+      ],
+      "frame_pts": [
+        413239808,
+        413240064
+      ],
+      "mean_absolute_luma_delta": 48.745419,
+      "pixels_with_abs_delta_above_8": 11593
+    },
+    "visually_verified_pairs": [
+      {
+        "observed": "The numbered work table gives way to an hourly schedule with the map stationary.",
+        "frames_zero_based": [
+          474304,
+          474305
+        ],
+        "frame_times_rounded_to_ms": [
+          "02:11:45.067",
+          "02:11:45.083"
+        ],
+        "frame_pts": [
+          121421824,
+          121422080
+        ],
+        "mean_absolute_luma_delta": 4.97993,
+        "pixels_with_abs_delta_above_8": 1494
+      },
+      {
+        "observed": "Six selected beds switch to guest use.",
+        "frames_zero_based": [
+          1172630,
+          1172631
+        ],
+        "frame_times_rounded_to_ms": [
+          "05:25:43.833",
+          "05:25:43.850"
+        ],
+        "frame_pts": [
+          300193280,
+          300193536
+        ],
+        "mean_absolute_luma_delta": 1.275417,
+        "pixels_with_abs_delta_above_8": 609
+      },
+      {
+        "observed": "The settlement gives way to a dark map screen.",
+        "frames_zero_based": [
+          1614217,
+          1614218
+        ],
+        "frame_times_rounded_to_ms": [
+          "07:28:23.617",
+          "07:28:23.633"
+        ],
+        "frame_pts": [
+          413239552,
+          413239808
+        ],
+        "mean_absolute_luma_delta": 38.015972,
+        "pixels_with_abs_delta_above_8": 12730
+      },
+      {
+        "observed": "The planet generation screen appears after one dark frame.",
+        "frames_zero_based": [
+          1614218,
+          1614219
+        ],
+        "frame_times_rounded_to_ms": [
+          "07:28:23.633",
+          "07:28:23.650"
+        ],
+        "frame_pts": [
+          413239808,
+          413240064
+        ],
+        "mean_absolute_luma_delta": 48.745419,
+        "pixels_with_abs_delta_above_8": 11593
+      },
+      {
+        "observed": "A newborn appears in the arms of the attendant, the birth notification appears and the portrait row grows from four to five.",
+        "frames_zero_based": [
+          1894832,
+          1894833
+        ],
+        "frame_times_rounded_to_ms": [
+          "08:46:20.533",
+          "08:46:20.550"
+        ],
+        "frame_pts": [
+          485076992,
+          485077248
+        ],
+        "mean_absolute_luma_delta": 5.092222,
+        "pixels_with_abs_delta_above_8": 2049
+      }
+    ]
+  }
+}
