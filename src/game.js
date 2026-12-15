@@ -242,11 +242,6 @@
     loaded = false
     relationships = false
     s = saved?.state || Sim.create(Valley.create(seed, scenario))
-    if (!saved && scenario === 'marooned') {
-      s.resources = { wood: 0, stone: 0, food: 6, herbs: 0 }
-      s.log[0].text =
-        'The current took the supplies. Salvage timber, gather berries and build shelter before dark.'
-    }
     view = new Render.Scene(map, $('mini'), s.world)
     if (saved?.camera) {
       let [x, y, z] = saved.camera

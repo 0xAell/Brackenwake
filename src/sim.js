@@ -102,7 +102,10 @@
     const s = {
       world,
       people: [person(1, 36, 28), person(2, 39, 29), person(3, 41, 26)],
-      resources: { wood: 24, stone: 12, food: 18, herbs: 3 },
+      resources:
+        world.scenario === 'marooned'
+          ? { wood: 0, stone: 0, food: 6, herbs: 0 }
+          : { wood: 24, stone: 12, food: 18, herbs: 3 },
       day: 1,
       hour: 8,
       weather: 'Clear',
@@ -124,7 +127,12 @@
         c.growth = c.growth ?? 0.25 + rand(s) * 0.55
         c.planted = true
       }
-    note(s, 'The tide has gone out. Raise a beacon to guide the boats home.')
+    note(
+      s,
+      world.scenario === 'marooned'
+        ? 'The current took the supplies. Salvage timber, gather berries and build shelter before dark.'
+        : 'The tide has gone out. Raise a beacon to guide the boats home.',
+    )
     updateFarms(s, 0)
     return s
   }
