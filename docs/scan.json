@@ -1,0 +1,85 @@
+{
+  "source": {
+    "url": "https://youtu.be/a-erI3bZ_P0",
+    "format_id": 243,
+    "format": "video-only VP9, WebM",
+    "source_dimensions": [
+      640,
+      360
+    ],
+    "fps": 30,
+    "duration_ms": 32396150,
+    "size_bytes": 433763007,
+    "sha256": "39298b2ada59e855f04ba81c19ff1dd2161cdd7440ff6d95494b45c99fdd7927"
+  },
+  "pass": {
+    "ffmpeg": "ffmpeg version 9.1",
+    "filter": "scale=160:90:flags=bilinear,format=gray",
+    "fps_mode": "passthrough",
+    "encoding_time_base": "demux",
+    "sampling": "all displayed frames",
+    "audio_analysis": false,
+    "change_metric": "For each consecutive pair, average the absolute grayscale differences over 14,400 pixels. Values span 0 to 255."
+  },
+  "validation": {
+    "video_packets": 971884,
+    "decoded_frames": 971884,
+    "pairs": 971883,
+    "packet_pts_equal_decoded_pts": true,
+    "timebase": "1/1000",
+    "first_frame_pts": 0,
+    "last_frame_pts": 32396100,
+    "step_counts_ms": {
+      "33": 647922,
+      "34": 323961
+    },
+    "maximum_absolute_deviation_from_30fps_clock_ms": 0.666667,
+    "pts_sha256_int64le": "e9abe513cde5480a79bb9abf0bd91f68069aa2ba6866edbdcf4ba37930d32957",
+    "pair_mean_absolute_luma_delta_sha256_float32le": "a216c74edec0c0a91bf6c42353deb82ce71b713dacb9d5488983a1fbf3373657"
+  },
+  "results": {
+    "aggregations": "frame_minutes.csv",
+    "minute_rows": 540,
+    "first_pair_in_each_minute": "Pair assigned by second timestamp",
+    "unchanged_pairs_at_analysis_resolution": 8328,
+    "pairs_where_over_half_of_pixels_change_by_more_than_8": 641,
+    "mean_absolute_luma_delta_percentiles": {
+      "5": 0.001667,
+      "25": 0.017431,
+      "50": 0.045139,
+      "75": 0.133125,
+      "90": 0.728681,
+      "95": 2.849861,
+      "99": 7.858194,
+      "100": 48.537083
+    },
+    "visually_verified_pairs": [
+      {
+        "observed": "Six selected beds switch to guest use.",
+        "frames_zero_based": [
+          586315,
+          586316
+        ],
+        "frame_times": [
+          "05:25:43.833",
+          "05:25:43.866"
+        ],
+        "mean_absolute_luma_delta": 1.408889,
+        "pixels_with_abs_delta_above_8": 602
+      },
+      {
+        "observed": "Planet generation screen appears.",
+        "frames_zero_based": [
+          807109,
+          807110
+        ],
+        "frame_times": [
+          "07:28:23.633",
+          "07:28:23.666"
+        ],
+        "mean_absolute_luma_delta": 48.537083,
+        "pixels_with_abs_delta_above_8": 11617
+      }
+    ]
+  }
+}
