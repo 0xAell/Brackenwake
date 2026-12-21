@@ -4,6 +4,7 @@
   "private": true,
   "description": "A riverside colony sim you can play offline",
   "scripts": {
+    "replay:jillclimb": "node tools/jillclimb/replay.mjs",
     "postinstall": "node scripts/patch-playwright-semver.mjs",
     "build": "node bundle.mjs",
     "test": "node --test tests/*.test.mjs",

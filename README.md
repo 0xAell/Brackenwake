@@ -46,6 +46,8 @@ This first playable version focuses on peaceful settlement management. A valley 
 
 ## Development
 
+[Jillclimb replay · Settlement orders and refunds](tools/jillclimb/README.md)
+
 The core build and tests use only Node. The two browser tests also need Playwright and its browser binaries.
 
 ```sh
