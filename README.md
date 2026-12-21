@@ -10,6 +10,10 @@ Open **index.html** in a current desktop browser. The map is live immediately. P
 
 **River Camp** opens with three beds, a small field and some supplies. Choose **Menu → New colony → Marooned** for a harder start with only a fire and six meals. The map seed changes vegetation and deposits while keeping the crossings and clearing recognizable.
 
+After First Light, watch the landing north of the bridge when you send a shipment. The loaded boat follows the bends and slips under the northern crossing. Its wake, passing settlers brushing the reeds, and wood and stone breaking apart all use the same pause clock. Enable Reduce Motion on your device to keep the visual cues still. The trade and harvest settle immediately either way.
+
+![A trading boat heading toward the northern bridge](docs/river-run.jpg)
+
 ### Your first evening
 
 1. Start with **Gather**. Drag over trees, stone outcrops, berries or lavender. The preview counts valid orders. Settlers choose work based on skills, distance and your priorities.
@@ -46,7 +50,7 @@ This first playable version focuses on peaceful settlement management. A valley 
 
 ## Development
 
-[Jillclimb replay · Settlement orders and refunds](tools/jillclimb/README.md)
+[Jillclimb replay · Settlement orders, refunds and river crossings](tools/jillclimb/README.md)
 
 The core build and tests use only Node. The two browser tests also need Playwright and its browser binaries.
 

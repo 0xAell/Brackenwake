@@ -1048,6 +1048,7 @@
           modal(null)
           save()
           Sound.play('done')
+          view.castOff(elapsed)
           message('Shipment sent to ' + River.partners[+id].town)
         } else message(err)
         break
@@ -1356,7 +1357,11 @@
       for (const j of active)
         if (j.progress >= 1) {
           Sound.play('done')
-          view.complete(j, elapsed)
+          view.complete(
+            j,
+            elapsed,
+            s.people.find((p) => p.id === j.worker),
+          )
         }
       elapsed += dt * Math.sqrt(ui.speed)
       checkEvent()
