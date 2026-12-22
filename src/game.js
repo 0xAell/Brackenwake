@@ -208,7 +208,10 @@
     ui.over = null
     if (value) message('Press H or tap to return', 1900)
   }
-  const cell = (x, y) => s.world.cells[x + y * s.world.w]
+  const cell = (x, y) =>
+    Number.isInteger(x) && Number.isInteger(y) && x >= 0 && y >= 0 && x < s.world.w && y < s.world.h
+      ? s.world.cells[x + y * s.world.w]
+      : null
   function message(text, ms = 2400) {
     $('toast').textContent = text
     $('toast').hidden = false
@@ -368,6 +371,7 @@
     )
   }
   function hud() {
+    if (ui.person !== null && !selected()) clear()
     for (const [k, v] of Object.entries(s.resources)) {
       $('r-' + k).textContent = v
       $('r-' + k).parentNode.classList.toggle('low', k === 'food' && v < 6)
@@ -623,11 +627,20 @@
           action('move', 'Move to…', 'btn main') +
           '</div>'
       }
-    } else if (ui.panel === 'cell' && ui.cell) {
-      const { x, y } = ui.cell,
-        c = cell(x, y),
+    } else if (ui.panel === 'cell' && ui.cell && cell(ui.cell.x, ui.cell.y)) {
+      let { x, y } = ui.cell,
+        c = cell(x, y)
+      if (c.obj === 'footprint') {
+        x = c.anchor % s.world.w
+        y = (c.anchor / s.world.w) | 0
+        ui.cell = { x, y }
+        c = cell(x, y)
+      }
+      const i = x + y * s.world.w,
         k = c.obj || c.ground,
-        j = s.jobs.find((j) => j.area.includes(x + y * s.world.w))
+        j =
+          s.jobs.find((j) => j.kind !== 'move' && j.area.includes(i)) ||
+          s.jobs.find((j) => j.area.includes(i))
       out = heading(names[k] || cap(k)) + '<div class="label">Tile ' + x + ', ' + y + '</div>'
       out += '<p style="margin-top:9px">' + describe(k) + '</p>'
       if (k === 'farm') out += bar('growth', (c.growth || 0) * 100)
@@ -1152,7 +1165,14 @@
   }
   function hover(x, y) {
     const pos = view.pick(x, y, ui.tool)
-    if (!ui.over || ui.over.x !== pos.x || ui.over.y !== pos.y || ui.over.person !== pos.person) {
+    const freshDrag = ui.drag?.batch && ui.drag.moved && !ui.drag.plan
+    if (
+      freshDrag ||
+      !ui.over ||
+      ui.over.x !== pos.x ||
+      ui.over.y !== pos.y ||
+      ui.over.person !== pos.person
+    ) {
       ui.over = pos
       ui.issue = ui.tool === 'inspect' ? null : Sim.check(s, ui.tool, pos.x, pos.y, ui.person)
       if (ui.drag?.batch && ui.drag.moved) {
@@ -1260,7 +1280,7 @@
     }
     const pos = hover(e.clientX, e.clientY)
     if (d.button === 2) {
-      if (ui.person && ui.tool === 'inspect') {
+      if (selected() && ui.tool === 'inspect') {
         let [x, y] = view.point(e.clientX, e.clientY).map(Math.round)
         report(Sim.order(s, 'move', x, y, ui.person))
       } else clear()
