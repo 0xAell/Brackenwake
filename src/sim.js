@@ -213,6 +213,8 @@
     return [...neighbors(s, i), i]
   }
   function check(s, kind, x, y, personId) {
+    if (s.outcome) return 'The journey is over'
+    if (kind === 'move' && !s.people.some((p) => p.id === personId)) return 'Select a settler first'
     if (!inside(s, x, y)) return 'Outside the island'
     const i = index(s, x, y),
       c = cell(s, i),
@@ -222,8 +224,8 @@
     if (kind === 'move') {
       const mask = blocked(s)
       if (mask[i]) return 'Choose open ground'
-      const people = personId == null ? s.people : s.people.filter((p) => p.id === personId)
-      return people.some((p) => routes(s, here(s, p), mask).best([i]) >= 0) ? null : 'No route here'
+      const p = s.people.find((p) => p.id === personId)
+      return routes(s, here(s, p), mask).best([i]) >= 0 ? null : 'No route here'
     }
     if (job && !(job.automatic && kind === 'remove')) return 'Already marked'
     let area = []
@@ -335,8 +337,6 @@
     return null
   }
   function order(s, kind, x, y, personId) {
-    if (s.outcome) return 'The journey is over'
-    if (kind === 'move' && !s.people.some((p) => p.id === personId)) return 'Select a settler first'
     const issue = check(s, kind, x, y, personId)
     if (issue) return issue
     const i = index(s, x, y),

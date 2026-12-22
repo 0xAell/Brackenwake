@@ -431,3 +431,17 @@ test('older saves adopt usual schedules and thoughts are read-only', () => {
   assert.ok(s.people.every((p) => p.shift === 'usual'))
   assert.ok(sim.friends(s, 1).some((f) => f.bond > 0))
 })
+
+test('check matches order when a settler is missing or the run has ended', () => {
+  const s = village()
+  assert.equal(sim.check(s, 'move', 35, 28, null), 'Select a settler first')
+  assert.equal(sim.check(s, 'move', 35, 28, 99), 'Select a settler first')
+  assert.equal(sim.check(s, 'move', 35, 28), sim.order(s, 'move', 35, 28))
+  assert.equal(sim.check(s, 'move', 35, 28, 99), sim.order(s, 'move', 35, 28, 99))
+  assert.equal(sim.check(s, 'move', -1, 28, 1), 'Outside the island')
+  assert.equal(sim.check(s, 'move', 35, 28, 1), null)
+  s.outcome = 'won'
+  assert.equal(sim.check(s, 'farm', 39, 32), 'The journey is over')
+  assert.equal(sim.check(s, 'move', 35, 28, 1), 'The journey is over')
+  assert.equal(sim.check(s, 'farm', 39, 32), sim.order(s, 'farm', 39, 32))
+})
