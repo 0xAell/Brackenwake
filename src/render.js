@@ -54,6 +54,9 @@
       this.height = 0
       this.hitboxes = []
       this.pops = []
+      this.bursts = []
+      this.reduced = matchMedia('(prefers-reduced-motion: reduce)')
+      this.departure = null
       this.home()
     }
     resize() {
@@ -172,7 +175,14 @@
         (this.bottom - this.top) * l,
       )
     }
-    complete(j, t) {
+    castOff(t) {
+      this.departure = this.reduced.matches ? null : t
+    }
+    complete(j, t, worker) {
+      if (!this.reduced.matches && j.kind === 'gather' && ['tree', 'rock'].includes(j.target)) {
+        this.bursts.push({ target: j.target, x: j.x, y: j.y, side: worker?.x < j.x ? -1 : 1, t })
+        if (this.bursts.length > 8) this.bursts.shift()
+      }
       let label = ''
       if (j.kind === 'gather')
         label = { tree: '+6 wood', rock: '+5 stone', berry: '+4 food', herb: '+3 herbs' }[j.target]
@@ -180,7 +190,12 @@
       else if (['cabin', 'tent', 'beacon', 'fire', 'stock'].includes(j.kind)) label = 'Built'
       if (label) this.pops.push({ x: j.x, y: j.y, label, t })
     }
-    draw(s, ui, t) {
+    draw(s, ui, clock) {
+      const still = this.reduced.matches
+      const t = still ? 0 : clock
+      if (still || s.river?.lastDay !== s.day || clock - this.departure >= RiverMotion.voyage + 1.5)
+        this.departure = null
+      this.bursts = this.bursts.filter((e) => !still && clock - e.t < 1.25)
       this.resize()
       const {
         width: W,
@@ -269,13 +284,58 @@
       for (const d of decor)
         if (area(d.x, d.y)) {
           const tile = cells[Math.round(d.x) + w * Math.round(d.y)]
-          if (!tile?.obj || tile.obj === 'tree') sprite(d.name, d.x, d.y + 0.13, d.size)
+          if (!tile?.obj || tile.obj === 'tree') {
+            sprite(d.name, d.x, d.y + 0.13, d.size)
+            if (!still && (d.name === 'reeds' || d.name === 'fern') && T > 18) {
+              const { wind, press } = RiverMotion.brush(d.x, d.y, s.people, t, s.weather)
+              // Jointed stems share one root as their tips part.
+              for (const side of [-1, 1]) {
+                const x = d.x + side * d.size * 0.1,
+                  y = d.y + 0.1,
+                  h = d.size * (side < 0 ? 0.53 : 0.71)
+                const tip = x + wind + press + side * 0.08
+                const mid = x + (tip - x) * 0.29
+                line(X(x), Y(y), X(mid), Y(y - h * 0.58), '#436040', Math.max(1, T * 0.033))
+                line(X(mid), Y(y - h * 0.58), X(tip), Y(y - h), '#98af52', Math.max(1, T * 0.031))
+                rect(X(tip) - 1, Y(y - h), T * 0.06, T * 0.07, d.name === 'fern' ? '#bfd368' : '#e7b865')
+              }
+            }
+          }
         }
       // The trader moors upstream of the bridge and departs once cargo is exchanged.
-      if (s.endless && s.river?.lastDay !== s.day && area(27, 25.5)) {
-        const ox = X(27.65),
-          oy = Y(25.9 + 0.045 * Math.sin(t * 2.1)),
+      const age = this.departure === null ? null : clock - this.departure
+      const boat =
+        age !== null
+          ? RiverMotion.boat(age)
+          : s.endless && s.river?.lastDay !== s.day
+            ? { x: 27.65, y: 25.9 + 0.045 * Math.sin(t * 2.1), heading: 0 }
+            : null
+      if (age !== null) {
+        for (const [x, y, k] of RiverMotion.wake(age)) {
+          if (!area(x, y)) continue
+          rect(
+            X(x),
+            Y(y),
+            T * (0.075 + k * 0.005),
+            T * 0.043,
+            k < 4 ? '#dcf7db' : k < 8 ? '#a9e0cfbf' : '#a9e0cf52',
+          )
+        }
+      }
+      if (boat && area(boat.x, boat.y)) {
+        const ox = X(boat.x),
+          oy = Y(boat.y),
           u = T / 20
+        g.save()
+        // Hide the hull behind the south rail of the baked bridge.
+        if (boat.y < 13) {
+          g.beginPath()
+          g.rect(0, Y(10.5), W, H - Y(10.5))
+          g.clip()
+        }
+        g.translate(ox, oy)
+        g.rotate(boat.heading)
+        g.translate(-ox, -oy)
         const plank = (x, y, w, h, c) => rect(ox + x * u, oy + y * u, w * u, h * u, c)
         for (let i = 0; i < 37; i++) {
           const z = Math.round(8 * Math.sin(((i + 1) * Math.PI) / 38) ** 0.48)
@@ -293,7 +353,8 @@
         }
         plank(2, -23, 2, 9, '#642e1b')
         plank(4, -23, 7, 4, '#ec5740')
-        sprite('crate', 27.65, 26.46, 0.54)
+        sprite('crate', boat.x, boat.y + 0.56, 0.54)
+        g.restore()
       }
       const list = [],
         lights = [],
@@ -422,11 +483,13 @@
           name: p.name.toLowerCase(),
           size: 1.03,
           flip: walk && next % w < p.x,
-          jump: walk
-            ? Math.round(Math.abs(Math.sin(t * 9 + p.id)) * T * 0.12)
-            : p.action === 'job'
-              ? Math.round(Math.sin(t * 10) * T * 0.04)
-              : 0,
+          jump: still
+            ? 0
+            : walk
+              ? Math.round(Math.abs(Math.sin(t * 9 + p.id)) * T * 0.12)
+              : p.action === 'job'
+                ? Math.round(Math.sin(t * 10) * T * 0.04)
+                : 0,
         })
       }
       list.sort((a, b) => a.y + a.dy - b.y - b.dy)
@@ -510,7 +573,7 @@
       }
       // Tool strokes throw a small burst of material toward the worker.
       for (const j of s.jobs)
-        if (j.worker && j.progress > 0 && area(j.x, j.y)) {
+        if (!still && j.worker && j.progress > 0 && area(j.x, j.y)) {
           const timber = j.target === 'tree'
           const tint = j.target === 'rock' ? '#c0c7bc' : timber ? '#f0c77a' : '#f8e18d'
           for (let k = 0; k < 6; k++) {
@@ -527,6 +590,32 @@
             )
           }
         }
+      // Shadows and debris have no hitboxes and cannot alter a harvest.
+      for (const e of this.bursts) {
+        if (!area(e.x, e.y)) continue
+        const wood = e.target === 'tree'
+        for (const f of RiverMotion.fragments(e.target, clock - e.t, e.side, e.x + w * e.y)) {
+          g.globalAlpha = f.alpha
+          const px = X(e.x + f.x),
+            py = Y(e.y + 0.24 + f.y),
+            r = T * f.size
+          oval(px, py, r * 0.6, r * 0.24, '#14252154')
+          g.save()
+          g.translate(px, py - f.z * T)
+          g.rotate(f.spin)
+          if (wood) {
+            rect(-r, -r * 0.38, r * 2, r * 0.8, '#713e27')
+            rect(-r, -r * 0.31, r * 1.86, r * 0.42, ['#e5b769', '#f6cc77', '#df9953'][f.grain])
+            rect(r * 0.59, -r * 0.25, r * 0.38, r * 0.5, '#ffe7ab')
+          } else {
+            rect(-r * 0.81, -r * 0.62, r * 1.6, r * 1.33, '#4e5454')
+            rect(-r * 0.65, -r * 0.76, r * 1.3, r * 0.86, ['#a8ac9d', '#cad0bd', '#929d9a'][f.grain])
+            rect(-r * 0.36, -r * 0.84, r * 0.73, r * 0.25, '#e5e7d8')
+          }
+          g.restore()
+        }
+        g.globalAlpha = 1
+      }
       const sun = s.hour,
         night = clamp(Math.max((sun - 17.8) / 3.1, (7.5 - sun) / 2.46), 0, 1),
         dusk = Math.sin(night * Math.PI)
@@ -588,7 +677,7 @@
           rect(x, y, 0.063 * T, 0.05 * T, night > 0.28 ? '#faff8e' : '#fff4a8bb')
         }
       }
-      this.pops = this.pops.filter((v) => t - v.t < 1.55)
+      this.pops = this.pops.filter((v) => clock - v.t < 1.55)
       if (ui.quiet) return
       const mode = ui.tool,
         planning = Sim.costs[mode] !== undefined
@@ -683,9 +772,9 @@
         }
       }
       for (const z of this.pops) {
-        const a = (t - z.t) / 1.55,
+        const a = (clock - z.t) / 1.55,
           px = X(z.x),
-          py = Y(z.y - 0.55 - a * 0.82)
+          py = Y(z.y - 0.55 - (still ? 0 : a * 0.82))
         g.globalAlpha = Math.min(1, (1 - a) * 4)
         g.font = 'bold 14px system-ui'
         g.textAlign = 'center'
