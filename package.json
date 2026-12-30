@@ -14,7 +14,7 @@
   "engines": { "node": ">=22" },
   "devDependencies": {
     "playwright-semver": "npm:semver@6.3.2",
-    "playwright-minimatch": "npm:minimatch@11.0.23",
+    "playwright-minimatch": "npm:minimatch@11.0.25",
     "playwright": "1.66.0",
     "prettier": "3.10.2"
   }

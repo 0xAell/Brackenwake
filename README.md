@@ -2,11 +2,13 @@
 
 Three people have landed on a riverbank. At night, boats pass the bend without stopping. Give the settlers a home, feed them and raise a beacon bright enough to turn the first boat.
 
+[**Download the game and source**](https://github.com/0xAell/Brackenwake/archive/refs/heads/main.zip) · [Read the simulation](src/sim.js) · [Follow a week in camp](tests/marooned.test.mjs) · [Design study](docs/STUDY.md)
+
 ![River Camp, with Mara, Finn and Ivy near the fire](docs/valley.png)
 
 ## Play
 
-Open **index.html** in a current desktop browser. The map is live immediately. Press **Space** to pause and plan. No install, server, network access or API key is needed to play. With Node 22 or newer, `npm run build` packs the same game into **dist/Brackenwake.html** for carrying to another computer.
+Unzip the download and open **index.html** in a current desktop browser. The map is live immediately. Press **Space** to pause and plan. No install, server, network access or API key is needed to play. With Node 22 or newer, `npm run build` packs the same game into **dist/Brackenwake.html** for carrying to another computer.
 
 **River Camp** opens with three beds, a small field and some supplies. Choose **Menu → New colony → Marooned** for a harder start with only a fire and six meals. The map seed changes vegetation and deposits while keeping the crossings and clearing recognizable.
 
@@ -45,6 +47,8 @@ A day takes four minutes at normal speed. Rain helps crops, storms slow work and
 This first playable version focuses on peaceful settlement management. A valley has 76 × 56 tiles, up to four residents, eight types of construction and three trading partners. Buildings occupy map footprints and provide services. The interiors are abstract. The game does not simulate combat, separate rooms, a technology tree or a wider world map. Character motion uses individual pixel sprites with procedural movement. Desktop has the most room for the controls. On narrow screens the roster collapses to portraits and the minimap is hidden.
 
 ## Development
+
+The [Marooned test](tests/marooned.test.mjs) plays a week from a fixed seed. Starting with six meals and no cabins, it reaches the beacon on day three, trades with three towns and saves and reloads between deliveries. On day seven it checks that all four residents are alive and that no resource balance is negative.
 
 The core build and tests use only Node. The two browser tests also need Playwright and its browser binaries.
 
